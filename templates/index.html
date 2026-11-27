@@ -10,7 +10,7 @@
   <style>
     html { color-scheme: dark; }
     .table-scroll { max-height: 470px; overflow: auto; overscroll-behavior: contain; }
-    .table-scroll table { min-width: 1450px; width: max-content; }
+    .table-scroll table { min-width: 1600px; width: max-content; }
     .table-scroll th, .table-scroll td { white-space: nowrap; }
     .table-scroll td:nth-child(2) { min-width: 360px; white-space: normal; }
     .table-scroll thead th { position: sticky; top: 0; z-index: 5; }
@@ -42,7 +42,7 @@
         <h2 class="text-lg font-semibold text-gray-200">Filtros gerais dos indicadores e gráficos</h2>
         <button id="limparFiltrosGerais" type="button" class="border border-gray-600 hover:bg-gray-700 px-3 py-2 rounded-lg text-sm">Limpar filtros gerais</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <label class="text-xs text-gray-400">Tarefas abertas há
           <select id="filtroGlobalDias" class="filter-input mt-1">
             <option value="">Todas as tarefas</option>
@@ -64,6 +64,9 @@
             <input id="filtroGlobalCriacaoAte" class="filter-input mt-0" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" aria-label="Digite a data final no formato dia/mês/ano">
             <input id="filtroGlobalCriacaoAteCalendario" class="filter-input mt-0 max-w-[54px] px-2" type="date" aria-label="Selecionar data final pelo calendário" title="Selecionar pelo calendário">
           </div>
+        </label>
+        <label class="text-xs text-gray-400">Pasta / Lista
+          <select id="filtroGlobalPastaLista" class="filter-input mt-1"><option value="">Todas as pastas / listas</option></select>
         </label>
       </div>
       <p class="text-gray-500 text-xs mt-2">Atualiza os indicadores e todos os gráficos. A tabela também mantém seus filtros individuais.</p>
@@ -146,6 +149,9 @@
         <label class="text-xs text-gray-400">Espaço do ClickUp
           <select id="filtroEspaco" class="filter-input mt-1"><option value="">Todos os espaços</option></select>
         </label>
+        <label class="text-xs text-gray-400">Pasta / Lista
+          <select id="filtroPastaLista" class="filter-input mt-1"><option value="">Todas as pastas / listas</option></select>
+        </label>
         <label class="text-xs text-gray-400">Dias em aberto — mínimo
           <input id="filtroDiasMin" class="filter-input mt-1" type="number" min="0" placeholder="Ex.: 100">
         </label>
@@ -170,12 +176,13 @@
               <th class="p-3"><button class="sort-button" data-sort="dias">Dias aberta <span data-sort-indicator="dias">↓</span></button></th>
               <th class="p-3"><button class="sort-button" data-sort="responsavel">Responsável <span data-sort-indicator="responsavel">↕</span></button></th>
               <th class="p-3"><button class="sort-button" data-sort="espaco">Espaço <span data-sort-indicator="espaco">↕</span></button></th>
+              <th class="p-3"><button class="sort-button" data-sort="pasta_lista">Pasta / Lista <span data-sort-indicator="pasta_lista">↕</span></button></th>
               <th class="p-3"><button class="sort-button" data-sort="cliente">Cliente <span data-sort-indicator="cliente">↕</span></button></th>
               <th class="p-3"><button class="sort-button" data-sort="criacao">Data de criação <span data-sort-indicator="criacao">↕</span></button></th>
               <th class="p-3">Ação</th>
             </tr>
           </thead>
-          <tbody id="tabelaCorpo" class="divide-y divide-gray-700"><tr><td colspan="9" class="p-4 text-center text-gray-400">Carregando…</td></tr></tbody>
+          <tbody id="tabelaCorpo" class="divide-y divide-gray-700"><tr><td colspan="10" class="p-4 text-center text-gray-400">Carregando…</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -189,7 +196,7 @@
           <div class="rounded-lg border border-gray-700 bg-gray-900/60 p-4 space-y-3">
             <div>
               <h3 class="font-semibold text-gray-100">Escolha os relatórios para exportar</h3>
-              <p class="text-sm text-gray-400 mt-1">Você pode selecionar <strong class="text-blue-300">um ou mais relatórios</strong> para gerar no mesmo arquivo Excel. Os filtros gerais aplicados no painel serão respeitados.</p>
+              <p class="text-sm text-gray-400 mt-1">Você pode selecionar <strong class="text-blue-300">um ou mais relatórios</strong> para gerar no mesmo arquivo Excel. Os filtros gerais, incluindo Pasta / Lista, aplicados no painel serão respeitados.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="selecionarTodosRelatorios" type="button" class="border border-gray-600 hover:bg-gray-700 px-3 py-1.5 rounded-lg text-xs">Selecionar todos</button>
@@ -306,6 +313,8 @@
     preencherOpcoes('filtroStatus', tasks.map(t => t.status), 'Todos os status');
     preencherOpcoes('filtroResponsavel', tasks.map(t => t.responsavel), 'Todos os responsáveis');
     preencherOpcoes('filtroEspaco', tasks.map(t => t.espaco), 'Todos os espaços');
+    preencherOpcoes('filtroPastaLista', tasks.map(t => t.pasta_lista || 'Lista não identificada'), 'Todas as pastas / listas');
+    preencherOpcoes('filtroGlobalPastaLista', todasTarefasCriticas.map(t => t.pasta_lista || 'Lista não identificada'), 'Todas as pastas / listas');
   }
 
   function classificarCliente(value) {
@@ -339,8 +348,10 @@
     const dias = valorDias === '' ? null : Number(valorDias);
     const de = dataGlobalEmIso('filtroGlobalCriacaoDe', 'filtroGlobalCriacaoDeCalendario');
     const ate = dataGlobalEmIso('filtroGlobalCriacaoAte', 'filtroGlobalCriacaoAteCalendario');
+    const pastaLista = el('filtroGlobalPastaLista').value;
     const usaPeriodo = Boolean(de || ate);
     return todasTarefasCriticas.filter(t => {
+      if (pastaLista && (t.pasta_lista || 'Lista não identificada') !== pastaLista) return false;
       if (usaPeriodo) return (!de || t.criacao >= de) && (!ate || t.criacao <= ate);
       return dias === null || Number(t.dias) > dias;
     });
@@ -353,19 +364,21 @@
     const status = el('filtroStatus').value;
     const responsavel = el('filtroResponsavel').value;
     const espaco = el('filtroEspaco').value;
+    const pastaLista = el('filtroPastaLista').value;
     const min = el('filtroDiasMin').value === '' ? null : Number(el('filtroDiasMin').value);
     const max = el('filtroDiasMax').value === '' ? null : Number(el('filtroDiasMax').value);
     const de = el('filtroCriacaoDe').value;
     const ate = el('filtroCriacaoAte').value;
 
     return tarefasCriticas.filter(t => {
-      const all = norm([t.id, t.name, t.status, t.dias, t.responsavel, t.espaco, t.cliente, t.criacao].join(' '));
+      const all = norm([t.id, t.name, t.status, t.dias, t.responsavel, t.espaco, t.pasta_lista, t.cliente, t.criacao].join(' '));
       if (geral && !all.includes(geral)) return false;
       if (id && !norm(t.id).includes(id)) return false;
       if (nome && !norm(t.name).includes(nome)) return false;
       if (status && t.status !== status) return false;
       if (responsavel && t.responsavel !== responsavel) return false;
       if (espaco && t.espaco !== espaco) return false;
+      if (pastaLista && (t.pasta_lista || 'Lista não identificada') !== pastaLista) return false;
       if (chartSpaceFilter && t.espaco !== chartSpaceFilter) return false;
       if (chartClientFilter && classificarCliente(t.cliente) !== chartClientFilter) return false;
       if (min !== null && Number(t.dias) < min) return false;
@@ -399,13 +412,13 @@
     el('contadorTabela').textContent = `${filtered.length.toLocaleString('pt-BR')} de ${tarefasCriticas.length.toLocaleString('pt-BR')} demandas abertas`;
     if (!filtered.length) {
       const tr = document.createElement('tr'); const td = document.createElement('td');
-      td.colSpan = 9; td.className = 'p-5 text-center text-gray-400'; td.textContent = 'Nenhuma tarefa corresponde aos filtros selecionados.';
+      td.colSpan = 10; td.className = 'p-5 text-center text-gray-400'; td.textContent = 'Nenhuma tarefa corresponde aos filtros selecionados.';
       tr.appendChild(td); tbody.appendChild(tr); return;
     }
     const fragment = document.createDocumentFragment();
     for (const task of filtered) {
       const tr = document.createElement('tr'); tr.className = 'hover:bg-gray-700/70 transition';
-      const values = [task.id, task.name, task.status, `${task.dias} dias`, task.responsavel, task.espaco, task.cliente || 'Demandas internas', task.criacao];
+      const values = [task.id, task.name, task.status, `${task.dias} dias`, task.responsavel, task.espaco, task.pasta_lista || 'Lista não identificada', task.cliente || 'Demandas internas', task.criacao];
       values.forEach((value, index) => {
         const td = document.createElement('td'); td.className = 'p-3'; td.textContent = value ?? '';
         if (index === 0) td.classList.add('font-mono', 'text-blue-400', 'whitespace-nowrap');
@@ -413,8 +426,8 @@
         if (index === 2) { const badge = document.createElement('span'); badge.className = 'inline-block bg-yellow-900 text-yellow-300 px-2 py-1 rounded text-xs whitespace-nowrap'; badge.textContent = value ?? ''; td.replaceChildren(badge); }
         if (index === 3) td.classList.add('font-bold', 'text-red-400', 'whitespace-nowrap');
         if (index === 4 || index === 5) td.classList.add('text-gray-300');
-        if (index === 6) td.classList.add('whitespace-nowrap', 'text-gray-300');
-        if (index === 7) td.classList.add('whitespace-nowrap', 'text-gray-400');
+        if (index === 6 || index === 7) td.classList.add('whitespace-nowrap', 'text-gray-300');
+        if (index === 8) td.classList.add('whitespace-nowrap', 'text-gray-400');
         tr.appendChild(td);
       });
       const action = document.createElement('td'); action.className = 'p-3';
@@ -431,7 +444,7 @@
   }
 
   function aplicarFiltroGrafico(tipo, valor) {
-    ['filtroGeral','filtroId','filtroNome','filtroStatus','filtroResponsavel','filtroEspaco','filtroDiasMin','filtroDiasMax','filtroCriacaoDe','filtroCriacaoAte'].forEach(id => { el(id).value = ''; });
+    ['filtroGeral','filtroId','filtroNome','filtroStatus','filtroResponsavel','filtroEspaco','filtroPastaLista','filtroDiasMin','filtroDiasMax','filtroCriacaoDe','filtroCriacaoAte'].forEach(id => { el(id).value = ''; });
     // Ao clicar em um responsável, mantém a categoria (internas/clientes) ativa,
     // para que o número do gráfico seja o mesmo da tabela.
     const categoriaAtiva = chartClientFilter;
@@ -693,7 +706,7 @@
         el('tabelaCorpo').replaceChildren();
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 9;
+        td.colSpan = 10;
         td.className = 'p-4 text-center text-yellow-300';
         td.textContent = 'Aguardando uma coleta concluída do ClickUp.';
         tr.appendChild(td);
@@ -705,11 +718,11 @@
     }
   }
 
-  ['filtroGeral' ,'filtroId','filtroNome','filtroStatus','filtroResponsavel','filtroEspaco','filtroDiasMin','filtroDiasMax','filtroCriacaoDe','filtroCriacaoAte'].forEach(id => {
+  ['filtroGeral' ,'filtroId','filtroNome','filtroStatus','filtroResponsavel','filtroEspaco','filtroPastaLista','filtroDiasMin','filtroDiasMax','filtroCriacaoDe','filtroCriacaoAte'].forEach(id => {
     el(id).addEventListener('input', () => { if (id === 'filtroEspaco') { chartSpaceFilter = ''; atualizarRankingPeloContexto(); } preencherTabela(); });
     el(id).addEventListener('change', () => { if (id === 'filtroEspaco') { chartSpaceFilter = ''; atualizarRankingPeloContexto(); } preencherTabela(); });
   });
-  ['filtroGlobalDias','filtroGlobalCriacaoDe','filtroGlobalCriacaoAte'].forEach(id => {
+  ['filtroGlobalDias','filtroGlobalCriacaoDe','filtroGlobalCriacaoAte','filtroGlobalPastaLista'].forEach(id => {
     el(id).addEventListener('input', atualizarVisaoGlobal);
     el(id).addEventListener('change', atualizarVisaoGlobal);
   });
@@ -749,6 +762,7 @@
   });
   el('limparFiltrosGerais').addEventListener('click', () => {
     el('filtroGlobalDias').value = '';
+    el('filtroGlobalPastaLista').value = '';
     el('filtroGlobalCriacaoDe').value = '';
     el('filtroGlobalCriacaoAte').value = '';
     el('filtroGlobalCriacaoDeCalendario').value = '';
@@ -763,7 +777,7 @@
     preencherTabela();
   }));
   el('limparFiltros').addEventListener('click', () => {
-    ['filtroGeral','filtroId','filtroNome','filtroStatus','filtroResponsavel','filtroEspaco','filtroDiasMin','filtroDiasMax','filtroCriacaoDe','filtroCriacaoAte'].forEach(id => el(id).value = '');
+    ['filtroGeral','filtroId','filtroNome','filtroStatus','filtroResponsavel','filtroEspaco','filtroPastaLista','filtroDiasMin','filtroDiasMax','filtroCriacaoDe','filtroCriacaoAte'].forEach(id => el(id).value = '');
     chartSpaceFilter = '';
     chartClientFilter = null;
     atualizarRankingResponsaveis(tarefasCriticas);
