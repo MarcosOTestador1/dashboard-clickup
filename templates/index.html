@@ -135,7 +135,7 @@
 
       <div class="p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 border-b border-gray-700">
         <label class="text-xs text-gray-400">Pesquisa geral (todas as colunas)
-          <input id="filtroGeral" class="filter-input mt-1" type="search" placeholder="Digite ID, tarefa, status, responsável…">
+          <input id="filtroGeral" class="filter-input mt-1" type="search" placeholder="Digite ID, tarefa, status, responsável, pasta ou lista…">
         </label>
         <label class="text-xs text-gray-400">ID da tarefa
           <input id="filtroId" class="filter-input mt-1" type="search" placeholder="Ex.: SRE-5663">
@@ -425,7 +425,7 @@
     el('contadorTabela').textContent = `${filtered.length.toLocaleString('pt-BR')} de ${tarefasCriticas.length.toLocaleString('pt-BR')} demandas abertas`;
     if (!filtered.length) {
       const tr = document.createElement('tr'); const td = document.createElement('td');
-      td.colSpan = 11; td.className = 'p-5 text-center text-gray-400'; td.textContent = 'Nenhuma tarefa corresponde aos filtros selecionados.';
+      td.colSpan = 13; td.className = 'p-5 text-center text-gray-400'; td.textContent = 'Nenhuma tarefa corresponde aos filtros selecionados.';
       tr.appendChild(td); tbody.appendChild(tr); return;
     }
     const fragment = document.createDocumentFragment();
@@ -719,7 +719,7 @@
         el('tabelaCorpo').replaceChildren();
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 11;
+        td.colSpan = 13;
         td.className = 'p-4 text-center text-yellow-300';
         td.textContent = 'Aguardando uma coleta concluída do ClickUp.';
         tr.appendChild(td);
